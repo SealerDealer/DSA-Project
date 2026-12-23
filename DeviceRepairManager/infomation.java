@@ -1,11 +1,9 @@
 import java.util.Scanner;
 
-// ============================================================
-//  DRC2163 Data Structure & Algorithms - Mini Project
-//  Title : Device Repair and Service Manager
-// ============================================================
+// DRC2163 Data Structure & Algorithms - Mini Project
+// Device Repair and Service Manager
 
-// ---------- NODE 1: customer who owns the device ----------
+// Stores customer info
 class CustomerNode {
     int CID;
     String name, phone, email;
@@ -18,7 +16,7 @@ class CustomerNode {
     }
 }
 
-// ---------- NODE 2: the device being repaired ----------
+// Stores device info
 class DeviceNode {
     int DID;
     String type, brand, model, serialNo;
@@ -32,14 +30,14 @@ class DeviceNode {
     }
 }
 
-// ---------- NODE 3: one repair job (also the linked list node) ----------
+// Node for each repair job in the linked list
 class RepairNode {
     int jobID;
     double cost;
     String technician, problem, dateReceived, status;
-    CustomerNode customer;   // relationship: job -> customer
-    DeviceNode device;       // relationship: job -> device
-    RepairNode next;         // link to the next job in the list
+    CustomerNode customer;
+    DeviceNode device;
+    RepairNode next;
 
     RepairNode(int jobID, String problem, String technician, String dateReceived,
                double cost, CustomerNode customer, DeviceNode device) {
@@ -50,16 +48,16 @@ class RepairNode {
         this.cost = cost;
         this.customer = customer;
         this.device = device;
-        this.status = "Waiting";   // every new job starts as Waiting
+        this.status = "Waiting"; // default status for new jobs
         this.next = null;
     }
 }
 
-// ---------- LINKED LIST: stores all repair jobs ----------
+// Singly linked list to hold all repair jobs
 class RepairList {
     RepairNode head;
 
-    // Insert a job at the end of the list
+    // Add a new job to the end of the list
     void addJob(RepairNode r) {
         if (head == null) {
             head = r;
@@ -72,7 +70,7 @@ class RepairList {
         current.next = r;
     }
 
-    // Print one job as a table row
+    // Table formatting helpers
     void printRow(RepairNode r) {
         System.out.printf("| %-6d | %-12s | %-18s | %-16s | %-10s | %8.2f | %-9s |%n",
                 r.jobID, r.customer.name,
@@ -91,7 +89,6 @@ class RepairList {
         System.out.println("+--------+--------------+--------------------+------------------+------------+----------+-----------+");
     }
 
-    // Traverse and show every job
     void display() {
         if (head == null) {
             System.out.println("No jobs yet.");
@@ -104,7 +101,7 @@ class RepairList {
         printFooter();
     }
 
-    // Linear search by job ID
+    // Find a job by its ID
     RepairNode search(int jobID) {
         for (RepairNode r = head; r != null; r = r.next) {
             if (r.jobID == jobID)
@@ -113,7 +110,7 @@ class RepairList {
         return null;
     }
 
-    // Linear search by customer name (shows every match)
+    // Find all jobs under a specific customer name
     int searchByName(String name) {
         int found = 0;
         for (RepairNode r = head; r != null; r = r.next) {
@@ -129,7 +126,6 @@ class RepairList {
         return found;
     }
 
-    // Modify an existing job
     boolean updateJob(int jobID, String technician, double cost) {
         RepairNode r = search(jobID);
         if (r == null)
@@ -139,7 +135,6 @@ class RepairList {
         return true;
     }
 
-    // Remove a job from the list
     boolean deleteJob(int jobID) {
         if (head == null)
             return false;
@@ -151,7 +146,7 @@ class RepairList {
         RepairNode current = head;
         while (current.next != null) {
             if (current.next.jobID == jobID) {
-                current.next = current.next.next;   // skip over the deleted node
+                current.next = current.next.next;
                 return true;
             }
             current = current.next;
@@ -159,7 +154,8 @@ class RepairList {
         return false;
     }
 
-    // Bubble sort on a copy of the list; choice: 1 = job ID, 2 = customer name, 3 = cost
+    // Bubble sort using a temp array so we don't mess up the original list order
+    // choice: 1 = job ID, 2 = customer name, 3 = cost
     void sort(int choice) {
         int n = 0;
         for (RepairNode r = head; r != null; r = r.next)
@@ -169,7 +165,6 @@ class RepairList {
             return;
         }
 
-        // copy nodes into an array so the original list stays untouched
         RepairNode[] arr = new RepairNode[n];
         int i = 0;
         for (RepairNode r = head; r != null; r = r.next)
@@ -200,8 +195,7 @@ class RepairList {
     }
 }
 
-// ---------- Wrapper node for queue and stack ----------
-// (RepairNode.next already belongs to the list, so we do not reuse it)
+// Separate wrapper node for queue and stack so we don't overwrite RepairNode.next
 class LinkNode {
     RepairNode job;
     LinkNode next;
@@ -212,11 +206,10 @@ class LinkNode {
     }
 }
 
-// ---------- QUEUE: jobs waiting for repair (FIFO) ----------
+// Queue for waiting jobs (FIFO)
 class RepairQueue {
     LinkNode front, rear;
 
-    // Add to the back
     void enqueue(RepairNode r) {
         LinkNode n = new LinkNode(r);
         if (rear == null) {
@@ -227,7 +220,6 @@ class RepairQueue {
         rear = n;
     }
 
-    // Take from the front
     RepairNode dequeue() {
         if (front == null)
             return null;
@@ -250,7 +242,7 @@ class RepairQueue {
         }
     }
 
-    // Used when a job is deleted from the main list
+    // Remove a specific job if it gets deleted from the main list
     void remove(int jobID) {
         LinkNode prev = null;
         for (LinkNode n = front; n != null; prev = n, n = n.next) {
@@ -267,18 +259,16 @@ class RepairQueue {
     }
 }
 
-// ---------- STACK: completed jobs (LIFO) ----------
+// Stack for completed jobs (LIFO) so we can easily reopen the latest one
 class RepairStack {
     LinkNode top;
 
-    // Put a job on top
     void push(RepairNode r) {
         LinkNode n = new LinkNode(r);
         n.next = top;
         top = n;
     }
 
-    // Take the job from the top
     RepairNode pop() {
         if (top == null)
             return null;
@@ -298,7 +288,7 @@ class RepairStack {
         }
     }
 
-    // Used when a job is deleted from the main list
+    // Remove a specific job if it gets deleted from the main list
     void remove(int jobID) {
         LinkNode prev = null;
         for (LinkNode n = top; n != null; prev = n, n = n.next) {
@@ -313,18 +303,17 @@ class RepairStack {
     }
 }
 
-// ---------- MAIN PROGRAM ----------
 public class DeviceRepairManager {
     static Scanner sc = new Scanner(System.in);
     static RepairList list = new RepairList();
     static RepairQueue queue = new RepairQueue();
     static RepairStack stack = new RepairStack();
 
-    // --- safe input helpers (keep asking until the input is valid) ---
+    // Input validation helpers to prevent crashes on bad input
     static int readInt(String prompt) {
         while (true) {
             System.out.print(prompt);
-            if (!sc.hasNextLine()) {      // input ended, leave the program
+            if (!sc.hasNextLine()) {
                 System.out.println("\nNo more input. Goodbye!");
                 System.exit(0);
             }
@@ -370,7 +359,7 @@ public class DeviceRepairManager {
         }
     }
 
-    // Pre-load a few jobs so the program can be demonstrated straight away
+    // Dummy data for testing/demo
     static void loadSampleData() {
         CustomerNode c1 = new CustomerNode(1, "Ali", "012-3281278", "ali@gmail.com");
         DeviceNode d1 = new DeviceNode(101, "Laptop", "Acer", "Aspire 5", "SN12345");
@@ -391,7 +380,6 @@ public class DeviceRepairManager {
         queue.enqueue(j3);
     }
 
-    // Menu 1: register a new job
     static void addNewJob() {
         System.out.println("\n--- ADD NEW REPAIR JOB ---");
         int jobID = readInt("Job ID: ");
@@ -420,12 +408,11 @@ public class DeviceRepairManager {
         DeviceNode d = new DeviceNode(did, type, brand, model, serial);
         RepairNode job = new RepairNode(jobID, problem, tech, date, cost, c, d);
 
-        list.addJob(job);      // linked list insert
-        queue.enqueue(job);    // join the waiting queue
+        list.addJob(job);
+        queue.enqueue(job);
         System.out.println("Job " + jobID + " added and placed in the waiting queue.");
     }
 
-    // Menu 3: update technician and cost
     static void updateExistingJob() {
         System.out.println("\n--- UPDATE JOB ---");
         int jobID = readInt("Job ID to update: ");
@@ -439,11 +426,11 @@ public class DeviceRepairManager {
         System.out.println("Job " + jobID + " updated.");
     }
 
-    // Menu 4: delete from list, queue and stack
     static void deleteExistingJob() {
         System.out.println("\n--- DELETE JOB ---");
         int jobID = readInt("Job ID to delete: ");
         if (list.deleteJob(jobID)) {
+            // make sure it's also removed from queue/stack
             queue.remove(jobID);
             stack.remove(jobID);
             System.out.println("Job " + jobID + " deleted.");
@@ -452,7 +439,7 @@ public class DeviceRepairManager {
         }
     }
 
-    // Menu 5: technician takes the next waiting job and finishes it
+    // Take the next job from the queue and mark it done
     static void processNextJob() {
         RepairNode job = queue.dequeue();
         if (job == null) {
@@ -465,7 +452,7 @@ public class DeviceRepairManager {
                 + job.device.brand + " " + job.device.model + ") is completed.");
     }
 
-    // Menu 6: reopen the most recently completed job
+    // Pop the last completed job and put it back in the queue
     static void reopenLastJob() {
         RepairNode job = stack.pop();
         if (job == null) {
@@ -477,7 +464,6 @@ public class DeviceRepairManager {
         System.out.println("Job " + job.jobID + " reopened and sent back to the queue.");
     }
 
-    // Menu 9: search
     static void searchJob() {
         System.out.println("\n--- SEARCH ---");
         System.out.println("1. By Job ID");
@@ -492,7 +478,11 @@ public class DeviceRepairManager {
                 list.printHeader();
                 list.printRow(r);
                 list.printFooter();
+                System.out.println("Customer ID    : " + r.customer.CID);
                 System.out.println("Customer phone : " + r.customer.phone);
+                System.out.println("Customer email : " + r.customer.email);
+                System.out.println("Device ID      : " + r.device.DID);
+                System.out.println("Device type    : " + r.device.type);
                 System.out.println("Device serial  : " + r.device.serialNo);
                 System.out.println("Date received  : " + r.dateReceived);
             }
@@ -505,7 +495,6 @@ public class DeviceRepairManager {
         }
     }
 
-    // Menu 10: sort by the category the user picks
     static void sortAndView() {
         System.out.println("\n--- SORT & VIEW ---");
         System.out.println("Sort by:");
